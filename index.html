@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио Дизайнера</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем библиотеку Typed.js -->
+    <script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
+    <style>
+        /* Анимация появления (для остальных элементов) */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        /* Анимация полета звездочки */
+        @keyframes starFly {
+            0% { transform: translate(-50px, -50px) rotate(0deg) scale(0); opacity: 0; }
+            70% { transform: translate(5px, 5px) rotate(370deg) scale(1.2); opacity: 1; }
+            100% { transform: translate(0, 0) rotate(360deg) scale(1); opacity: 1; }
+        }
+        .star-container { position: relative; display: inline-block; }
+        .star-img {
+            position: absolute;
+            width: 32px; height: 32px;
+            top: -20px; right: -30px;
+            animation: starFly 1s ease-out forwards;
+            animation-delay: 1.5s; /* Увеличил задержку, чтобы текст успел напечататься */
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* Стилизация курсора печатной машинки */
+        .typed-cursor {
+            opacity: 1;
+            animation: typedjsBlink 0.7s infinite;
+            color: #fff; /* Цвет курсора */
+        }
+        @keyframes typedjsBlink {
+            50% { opacity: 0.0; }
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 font-sans antialiased overflow-x-hidden">
+
+    <!-- 1. Титульный лист -->
+    <header class="min-h-[50vh] flex flex-col justify-center items-center text-center px-4 border-b border-neutral-800 relative">
+        
+        <!-- Анимированный заголовок (был h1, теперь сюда встроим библиотеку) -->
+        <div class="animate-fade-in-up delay-100 mb-4">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tighter h-[1.2em]">
+                <!-- Сюда Typed.js будет писать текст -->
+                <span id="typed-text"></span>
+            </h1>
+        </div>
+        
+        <!-- Никнейм со звездочкой (появляется позже) -->
+        <div class="animate-fade-in-up delay-300 relative star-container mt-2">
+            <h2 class="text-3xl md:text-5xl font-medium text-neutral-300 tracking-tight">
+                Лыковой Виктории Олеговной
+            </h2>
+            <!-- Звездочка -->
+            <img src="images/star.svg" alt="Звезда" class="star-img">
+        </div>
+
+        <!-- Описание (появляется самым последним) -->
+        <div class="animate-fade-in-up delay-500 max-w-lg mt-8">
+            <p class="text-neutral-400 text-base md:text-lg">
+                Специально для MAXITET
+            </p>
+        </div>
+
+    </header>
+
+    <!-- 2. Сетка работ (без изменений) -->
+    <main class="max-w-6xl mx-auto px-4 py-16 text-center">
+        <h2 class="text-2xl font-bold mb-8 tracking-tight text-neutral-300">
+            Мои работы <span class="text-xs font-normal text-neutral-500 block md:inline">(нажми для просмотра)</span>
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center text-left">
+            <!-- Карточка 1 (пример) -->
+            <article 
+                onclick="openModal('images/work1.jpg', 'Редизайн сервиса', 'Описание...')"
+                class="w-full bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden hover:border-neutral-600 cursor-pointer transition transform hover:-translate-y-1 duration-300">
+                <img src="images/work1.jpg" alt="Работа 1" class="w-full h-52 object-cover">
+                <div class="p-5">
+                    <h3 class="font-bold text-lg mb-1">Кейс 1</h3>
+                    <p class="text-neutral-400 text-sm">Описание проекта.</p>
+                </div>
+            </article>
+             <!-- Добавь еще 4 карточки -->
+        </div>
+    </main>
+
+    <!-- 3. Модальное окно (без изменений) -->
+    <dialog id="workModal" class="bg-neutral-900 text-neutral-100 p-0 rounded-2xl border border-neutral-800 max-w-3xl w-[90%] shadow-2xl backdrop:bg-black/85">
+        <div class="relative flex flex-col">
+            <button onclick="closeModal()" class="absolute top-3 right-3 bg-neutral-800/80 hover:bg-neutral-700 text-white w-9 h-9 rounded-full flex items-center justify-center transition z-10">✕</button>
+            <img id="modalImg" src="" alt="Превью" class="w-full max-h-[60vh] object-contain bg-black/50 rounded-t-2xl">
+            <div class="p-6">
+                <h3 id="modalTitle" class="text-2xl font-bold mb-2"></h3>
+                <p id="modalDesc" class="text-neutral-300 text-sm leading-relaxed"></p>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Скрипт анимаций -->
+    <script>
+        // 1. Инициализация Typed.js
+        var typed = new Typed('#typed-text', {
+            strings: [
+                'Портфолио дизайнера', // Основной текст
+                'Лучшего дизайнера...',  // Можно добавить варианты, если нужно переключение
+                'Ну правда лучшего'
+            ],
+            typeSpeed: 70,  // Скорость печати (мс)
+            backSpeed: 40,  // Скорость удаления (мс)
+            startDelay: 500,// Задержка перед стартом (мс)
+            backDelay: 2000,// Задержка перед удалением (мс)
+            loop: true,     // Бесконечный цикл
+            showCursor: true,// Показывать мигающий курсор
+            cursorChar: '|', // Символ курсора
+            contentType: 'html', // HTML теги внутри строки
+        });
+
+        // 2. Скрипт модалки (без изменений)
+        const modal = document.getElementById('workModal');
+        function openModal(imgSrc, title, desc) {
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalDesc').textContent = desc;
+            modal.showModal();
+        }
+        function closeModal() { modal.close(); }
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.close();
+        });
+    </script>
+<script>
+    const fullText = "wvilina ebet";
+    let index = 0;
+    let isDeleting = false;
+
+    function renderTitle() {
+        // Берем кусок текста от 0 до index
+        const current = fullText.substring(0, index);
+        
+        // Ставим мигающую палочку
+        document.title = current + (index < fullText.length ? " /" : "");
+
+        let timeout = 220; // Медленный, плавный шаг печати (браузер гарантированно успеет нарисовать каждую букву)
+
+        if (isDeleting) {
+            timeout = 120; // Шаг стирания
+            index--;
+        } else {
+            index++;
+        }
+
+        // Если допечатали до конца — ждем 3 секунды
+        if (!isDeleting && index > fullText.length) {
+            isDeleting = true;
+            timeout = 3000; 
+            index = fullText.length;
+        } 
+        // Если полностью стерли — ждем 0.8 секунды и начинаем заново
+        else if (isDeleting && index < 0) {
+            isDeleting = false;
+            timeout = 800;
+            index = 0;
+        }
+
+        setTimeout(renderTitle, timeout);
+    }
+
+    // Запускаем
+    renderTitle();
+</script>
+</body>
+</html>
